@@ -76,11 +76,24 @@ Keep Gemini credentials server-side and never commit live Firebase or provider c
 ```bash
 bun ci
 bun run lint
+bun test
 bun run build
 bun audit --audit-level=high
 ```
 
-CI validates type safety and production build output and, where configured, performs CodeQL, dependency vulnerability, and Scorecard analysis.
+CI runs all of it: type safety, the unit test suite, the production build and, where configured, CodeQL, dependency vulnerability and Scorecard analysis.
+
+## Tests
+
+`bun test` runs the suite in `tests/` with no network access and no provider key:
+
+| File | What it covers |
+|---|---|
+| `tests/formatters.test.ts` | the Indian-format helpers: crore and lakh rendering, zero and missing input, date and relative-time formatting, badge classes |
+| `tests/scoring.test.ts` | `calculateDeterministicScore` and `validateLeadAnalysis`: the HOT/WARM/COLD thresholds, every component's cap, out-of-range clamping, and that empty entries are dropped from the signal lists |
+| `tests/keyBoundary.test.ts` | the server trust boundary: analysis fails with a named, diagnosable error when no provider key is configured, and deterministic scoring never touches the environment |
+
+Every test runs against mocks and fixtures. None of them calls a model provider, so the suite is safe in CI and costs nothing to run.
 
 ## Security model
 
