@@ -95,6 +95,8 @@ CI runs all of it: type safety, the unit test suite, the production build and, w
 
 Every test runs against mocks and fixtures. None of them calls a model provider, so the suite is safe in CI and costs nothing to run.
 
+What the suite does not prove: the key-boundary tests show that analysis fails loudly when no provider key is configured, and that deterministic scoring never reads the environment. They do not assert that provider credentials are absent from every HTTP response, because that needs a mocked provider injected end to end. The server boundary is where that guarantee lives; treat it as a design boundary with tests either side of it, not as a claim this suite has verified.
+
 ## Security model
 
 Treat lead records, transcripts, property context, user input, external provider data, and model output as untrusted application data. Validate request shapes at the server boundary and preserve Firebase security rules when changing data access.
