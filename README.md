@@ -95,6 +95,8 @@ CI runs all of it: type safety, the unit test suite, the production build and, w
 
 Every test runs against mocks and fixtures. None of them calls a model provider, so the suite is safe in CI and costs nothing to run.
 
+One build note: the test files are run by Bun and excluded from the app's `tsc --noEmit` check (`tsconfig.json` excludes `tests/`), because Bun's test globals have no type package installed here. The application code is type-checked; the test files are transpiled and executed, not type-checked.
+
 What the suite does not prove: the key-boundary tests show that analysis fails loudly when no provider key is configured, and that deterministic scoring never reads the environment. They do not assert that provider credentials are absent from every HTTP response, because that needs a mocked provider injected end to end. The server boundary is where that guarantee lives; treat it as a design boundary with tests either side of it, not as a claim this suite has verified.
 
 ## Security model
